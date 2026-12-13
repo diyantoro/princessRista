@@ -1,11 +1,82 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import config from "../config.js";
 import { pad2, t } from "../lib/template.js";
 import { CloseIcon } from "./icons.jsx";
 
-export default function Lightbox({ index, photo, missing, onClose, onImageError }) {
+export default function Lightbox({
+  index,
+  photo,
+  originRect,
+  missing,
+  onClose,
+  onImageError,
+}) {
   const T = config.texts;
   const closeRef = useRef(null);
+  const imageRef = useRef(null);
+
+  // Foto "tumbuh" dari thumbnail yang diklik menuju posisi penuh.
+  // Memakai Web Animations API supaya tidak bergantung pada timing requestAnimationFrame.
+  useLayoutEffect(() => {
+    const img = imageRef.current;
+    if (!img || !originRect || typeof img.animate !== "function") {
+      return undefined;
+    }
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
+      .matches;
+    const duration = reduced ? 280 : 720;
+    let animation = null;
+
+    const expand = () => {
+      const target = img.getBoundingClientRect();
+      if (!target.width || !target.height) {
+        return;
+      }
+
+      const scale = Math.min(
+        1,
+        Math.max(0.08, originRect.width / target.width)
+      );
+      const dx =
+        originRect.left + originRect.width / 2 - (target.left + target.width / 2);
+      const dy =
+        originRect.top + originRect.height / 2 - (target.top + target.height / 2);
+
+      animation = img.animate(
+        [
+          {
+            transform: `translate(${dx}px, ${dy}px) scale(${scale})`,
+            borderRadius: "14px",
+            opacity: 0.88,
+          },
+          {
+            transform: "translate(0px, 0px) scale(1)",
+            borderRadius: "18px",
+            opacity: 1,
+          },
+        ],
+        {
+          duration,
+          easing: "cubic-bezier(0.2, 0.86, 0.22, 1.02)",
+          fill: "backwards",
+        }
+      );
+    };
+
+    if (img.complete && img.naturalWidth > 0) {
+      expand();
+    } else {
+      img.addEventListener("load", expand, { once: true });
+    }
+
+    return () => {
+      img.removeEventListener("load", expand);
+      if (animation) {
+        animation.cancel();
+      }
+    };
+  }, [originRect, photo.path]);
 
   useEffect(() => {
     document.body.classList.add("no-scroll");
@@ -64,6 +135,7 @@ export default function Lightbox({ index, photo, missing, onClose, onImageError 
         <div className="lightbox__media">
           {!missing && (
             <img
+              ref={imageRef}
               className="lightbox__image"
               id="lightboxImage"
               src={photo.path}

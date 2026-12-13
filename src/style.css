@@ -234,12 +234,91 @@ img {
   overflow: clip;
 }
 
+.screen-stage {
+  position: relative;
+  overflow: clip;
+  animation: stage-in 0.7s var(--ease-soft);
+}
+
+.screen-stage::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  background: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.42), transparent 62%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.screen-stage[data-phase="in"]::after {
+  animation: stage-bloom 0.95s ease-out;
+}
+
+.screen-stage[data-phase="out"] {
+  animation: stage-out 0.26s ease-in forwards;
+  pointer-events: none;
+}
+
+/* Konten muncul berurutan mengikuti alur baca. */
+.screen-stage[data-phase="in"] .screen-inner > .eyebrow,
+.screen-stage[data-phase="in"] .screen-inner > .display,
+.screen-stage[data-phase="in"] .screen-inner > .fullname-line,
+.screen-stage[data-phase="in"] .screen-inner > .lead,
+.screen-stage[data-phase="in"] .screen-inner > .cake-scene,
+.screen-stage[data-phase="in"] .screen-inner > .gallery-grid,
+.screen-stage[data-phase="in"] .screen-inner > .coupon-wrap,
+.screen-stage[data-phase="in"] .screen-inner > .finale-actions,
+.screen-stage[data-phase="in"] .screen-inner > .blow-area,
+.screen-stage[data-phase="in"] .screen-inner > .hint,
+.screen-stage[data-phase="in"] .screen-inner > .btn:not(#letterNext) {
+  animation: reveal-rise 0.66s var(--ease-soft) backwards;
+  animation-delay: var(--reveal-delay, 0s);
+}
+
+/* Elemen yang punya transform dasar sendiri cukup memudar agar tidak bergeser. */
+.screen-stage[data-phase="in"] .intro-inner > .gift-wrap,
+.screen-stage[data-phase="in"] .letter-inner > .letter-card {
+  animation: reveal-fade 0.62s var(--ease-soft) backwards;
+  animation-delay: var(--reveal-delay, 0s);
+}
+
+.screen-inner > :nth-child(1) {
+  --reveal-delay: 0.04s;
+}
+
+.screen-inner > :nth-child(2) {
+  --reveal-delay: 0.09s;
+}
+
+.screen-inner > :nth-child(3) {
+  --reveal-delay: 0.14s;
+}
+
+.screen-inner > :nth-child(4) {
+  --reveal-delay: 0.19s;
+}
+
+.screen-inner > :nth-child(5) {
+  --reveal-delay: 0.24s;
+}
+
+.screen-inner > :nth-child(6) {
+  --reveal-delay: 0.29s;
+}
+
+.screen-inner > :nth-child(7) {
+  --reveal-delay: 0.33s;
+}
+
+.screen-inner > :nth-child(n + 8) {
+  --reveal-delay: 0.36s;
+}
+
 .screen-inner {
   position: relative;
   z-index: 2;
   width: min(100%, 680px);
   text-align: center;
-  animation: screen-enter 0.72s var(--ease-soft) both;
 }
 
 .intro-inner {
@@ -1238,7 +1317,7 @@ img {
 }
 
 .blow-area {
-  margin-top: 3px;
+  margin-top: 20px;
 }
 
 .tap-hint {
@@ -1448,7 +1527,22 @@ img {
   background: rgba(47, 20, 28, 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  animation: lightbox-in 0.3s ease both;
+  animation: lightbox-in 0.34s ease both;
+}
+
+.lightbox::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(255, 248, 240, 0.5),
+    transparent 58%
+  );
+  opacity: 0;
+  pointer-events: none;
+  animation: lightbox-bloom 0.9s ease-out;
 }
 
 .lightbox__close {
@@ -1487,6 +1581,8 @@ img {
   border-radius: 18px;
   object-fit: contain;
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.4);
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
 }
 
 .lightbox__fallback {
@@ -1525,6 +1621,7 @@ img {
   margin-top: 14px;
   color: var(--cream);
   text-align: center;
+  animation: lightbox-caption-in 0.5s var(--ease-soft) 0.16s both;
 }
 
 .lightbox__caption-text {
@@ -1956,14 +2053,64 @@ img {
 
 /* ----------------------------- Animations ----------------------------- */
 
-@keyframes screen-enter {
+@keyframes stage-in {
+  0% {
+    opacity: 0;
+    transform: translateY(46px) scale(0.94);
+    filter: blur(9px);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes stage-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-30px) scale(1.02);
+    filter: blur(6px);
+  }
+}
+
+@keyframes stage-bloom {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes reveal-rise {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(34px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes reveal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
@@ -2103,15 +2250,86 @@ img {
   }
 }
 
+@keyframes lightbox-bloom {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 @keyframes lightbox-figure-in {
   from {
     opacity: 0;
-    transform: scale(0.94) translateY(8px);
   }
   to {
     opacity: 1;
-    transform: scale(1) translateY(0);
   }
+}
+
+@keyframes lightbox-caption-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ----------------------------- Hover & sentuhan ----------------------------- */
+
+@media (hover: hover) and (pointer: fine) {
+  .btn--primary:hover,
+  .btn--blow:hover,
+  .btn--quiet:hover {
+    transform: translateY(-2px);
+  }
+
+  .btn--primary:hover {
+    box-shadow:
+      0 18px 34px rgba(142, 35, 64, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  .btn--primary:hover::before {
+    left: 118%;
+  }
+
+  .btn--blow:hover {
+    background: #fffdf9;
+    box-shadow: 0 10px 22px rgba(96, 34, 53, 0.14);
+  }
+
+  .btn--quiet:hover {
+    background: rgba(255, 248, 240, 0.62);
+  }
+
+  .photo-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 28px rgba(96, 34, 53, 0.18);
+  }
+
+  .photo-card:nth-child(3n + 2):hover {
+    transform: translateY(-7px);
+  }
+
+  .photo-card:hover img {
+    transform: scale(1.05);
+  }
+
+  .icon-btn:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.photo-card:active {
+  transform: scale(0.975);
 }
 
 /* ----------------------------- Responsive ----------------------------- */
@@ -2239,14 +2457,14 @@ img {
   }
 
   .cake {
-    transform: scale(0.88);
+    transform: scale(0.84);
     margin-top: -5px;
-    margin-bottom: -16px;
+    margin-bottom: -6px;
   }
 
   .cake-scene {
-    min-height: 242px;
-    margin-top: 4px;
+    min-height: 232px;
+    margin-top: 2px;
   }
 
   .letter-card {
@@ -2261,6 +2479,53 @@ img {
   .coupon {
     padding-top: 20px;
     padding-bottom: 18px;
+  }
+}
+
+/* Layar sangat pendek: rapatkan bingkai agar kue dan teks petunjuk tidak bertumpuk. */
+@media (max-height: 620px) {
+  .screen {
+    padding-top: 60px;
+    padding-bottom: 10px;
+  }
+
+  .blow-area {
+    margin-top: 14px;
+  }
+}
+
+/* Setelah lilin ditiup di layar pendek: kecilkan kue dan rapatkan teks
+   supaya tombol Lanjut tetap terlihat tanpa perlu digeser. */
+@media (max-height: 660px) {
+  @supports (zoom: 1) {
+    .cake-scene.is-wished {
+      min-height: 0;
+    }
+
+    .cake-scene.is-wished .cake {
+      zoom: 0.7;
+      transform: none;
+      margin-top: 4px;
+      margin-bottom: 6px;
+    }
+  }
+
+  .wish {
+    margin-top: 8px;
+  }
+
+  .wish__title {
+    font-size: 1.78rem;
+  }
+
+  .wish__text {
+    margin-top: 6px;
+    font-size: 0.8rem;
+    line-height: 1.55;
+  }
+
+  #candlesNext {
+    margin-top: 14px;
   }
 }
 
@@ -2394,8 +2659,46 @@ img {
     animation: none;
   }
 
-  .screen-inner,
+  /* Tetap ada transisi, tetapi hanya memudar lembut (tanpa gerak & blur). */
+  .screen-stage {
+    animation: stage-fade 0.3s ease !important;
+  }
+
+  .screen-stage[data-phase="out"] {
+    animation: stage-fade-out 0.18s ease forwards !important;
+  }
+
+  .screen-stage[data-phase="in"]::after {
+    animation: none !important;
+  }
+
+  .screen-inner > *,
   .lock-inner {
-    animation: none;
+    animation: none !important;
+  }
+
+  .lightbox,
+  .lightbox__figure,
+  .lightbox__caption,
+  .lightbox::after {
+    animation: none !important;
+  }
+}
+
+@keyframes stage-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes stage-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
   }
 }

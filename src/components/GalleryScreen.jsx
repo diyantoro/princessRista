@@ -12,6 +12,7 @@ export default function GalleryScreen({ onNext }) {
     config.photos.map(() => "unknown")
   );
   const [lightboxIndex, setLightboxIndex] = useState(-1);
+  const [lightboxOrigin, setLightboxOrigin] = useState(null);
   const lastFocused = useRef(null);
 
   const markPhotoMissing = useCallback((index) => {
@@ -28,6 +29,18 @@ export default function GalleryScreen({ onNext }) {
 
   const openLightbox = (index, trigger) => {
     lastFocused.current = trigger || document.activeElement;
+
+    const rect = trigger ? trigger.getBoundingClientRect() : null;
+    setLightboxOrigin(
+      rect
+        ? {
+            top: rect.top,
+            left: rect.left,
+            width: rect.width,
+            height: rect.height,
+          }
+        : null
+    );
     setLightboxIndex(index);
   };
 
@@ -129,6 +142,7 @@ export default function GalleryScreen({ onNext }) {
         <Lightbox
           index={lightboxIndex}
           photo={activePhoto}
+          originRect={lightboxOrigin}
           missing={photoState[lightboxIndex] === "missing"}
           onClose={closeLightbox}
           onImageError={markPhotoMissing}

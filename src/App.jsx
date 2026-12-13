@@ -15,6 +15,7 @@ import LetterScreen from "./components/LetterScreen.jsx";
 import FinaleScreen from "./components/FinaleScreen.jsx";
 import MusicNotice from "./components/MusicNotice.jsx";
 import PreviewBadge from "./components/PreviewBadge.jsx";
+import ScreenStage from "./components/ScreenStage.jsx";
 
 const TARGET_TIME = new Date(config.event.iso).getTime();
 
@@ -300,33 +301,35 @@ export default function App() {
           />
 
           <main id="app">
-            {currentScreen === "intro" && (
-              <IntroScreen opening={opening} onOpen={handleOpen} />
-            )}
-            {currentScreen === "greeting" && (
-              <GreetingScreen onNext={() => showScreen("candles")} />
-            )}
-            {currentScreen === "candles" && (
-              <CandlesScreen
-                reducedMotion={reducedMotion}
-                onNext={() => showScreen("gallery")}
-              />
-            )}
-            {currentScreen === "gallery" && (
-              <GalleryScreen onNext={() => showScreen("letter")} />
-            )}
-            {currentScreen === "letter" && (
-              <LetterScreen
-                reducedMotion={reducedMotion}
-                onNext={() => showScreen("finale")}
-              />
-            )}
-            {currentScreen === "finale" && (
-              <FinaleScreen
-                reducedMotion={reducedMotion}
-                onRestart={handleRestart}
-              />
-            )}
+            <ScreenStage screen={currentScreen} reducedMotion={reducedMotion}>
+              {currentScreen === "intro" && (
+                <IntroScreen opening={opening} onOpen={handleOpen} />
+              )}
+              {currentScreen === "greeting" && (
+                <GreetingScreen onNext={() => showScreen("candles")} />
+              )}
+              {currentScreen === "candles" && (
+                <CandlesScreen
+                  reducedMotion={reducedMotion}
+                  onNext={() => showScreen("gallery")}
+                />
+              )}
+              {currentScreen === "gallery" && (
+                <GalleryScreen onNext={() => showScreen("letter")} />
+              )}
+              {currentScreen === "letter" && (
+                <LetterScreen
+                  reducedMotion={reducedMotion}
+                  onNext={() => showScreen("finale")}
+                />
+              )}
+              {currentScreen === "finale" && (
+                <FinaleScreen
+                  reducedMotion={reducedMotion}
+                  onRestart={handleRestart}
+                />
+              )}
+            </ScreenStage>
           </main>
         </>
       )}
